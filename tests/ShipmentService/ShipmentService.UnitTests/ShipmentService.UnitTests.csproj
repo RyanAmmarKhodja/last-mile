@@ -1,0 +1,45 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The unit-test project for ShipmentService. See tests/README.md for how the test workspace works.
+
+    A test project is an ordinary class library that:
+      1. references the project under test (ProjectReference below), so the tests can call its public types, and
+      2. references a test framework + runner, so `dotnet test` can discover and run [Fact]/[Theory] methods.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <!-- Not "ShipmentService.UnitTests": a namespace called ShipmentService would clash with the class
+         LastMile.Shipments.Services.ShipmentService, the very class we test. -->
+    <RootNamespace>LastMile.Shipments.UnitTests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Test infrastructure: the SDK hooks into `dotnet test`, xunit is the framework ([Fact], Assert),
+         the runner lets dotnet test / your IDE find the tests, coverlet measures code coverage. -->
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+
+    <!-- Test doubles: NSubstitute fakes interfaces (we use it for IEventOutbox);
+         EF Core InMemory stands in for PostgreSQL. Its major version must match the service's EF Core (10.x). -->
+    <PackageReference Include="NSubstitute" Version="6.2.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.14" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Every file gets `using Xunit;` for free. -->
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The link between /tests and /ShipmentService. Building the tests builds the service first. -->
+    <ProjectReference Include="..\..\..\ShipmentService\ShipmentService.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="AuthService/AuthService.csproj" />
+    <Project Path="ProfileService/ProfileService.csproj" />
+    <Project Path="FleetService/FleetService.csproj" />
+    <Project Path="ShipmentService/ShipmentService.csproj" />
+    <Project Path="FleetTrackingService/FleetTrackingService.csproj" />
+  </Folder>
+  <Folder Name="/shared/">
+    <Project Path="shared/LastMile.Contracts/LastMile.Contracts.csproj" />
+    <Project Path="shared/LastMile.Messaging/LastMile.Messaging.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/ShipmentService/">
+    <Project Path="tests/ShipmentService/ShipmentService.UnitTests/ShipmentService.UnitTests.csproj" />
+  </Folder>
+</Solution>
