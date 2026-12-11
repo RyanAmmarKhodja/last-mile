@@ -1,0 +1,42 @@
+# Test workspace (applies to every test project under tests/)
+
+# Build output: recreated by `dotnet build` / `dotnet test`
+bin/
+obj/
+out/
+[Dd]ebug/
+[Rr]elease/
+*.dll
+*.pdb
+
+# Test results & coverage: recreated on every run
+# (`dotnet test --collect:"XPlat Code Coverage"` writes under TestResults/)
+TestResults/
+*.trx
+coverage*
+*.cobertura.xml
+*.opencover.xml
+coverage-report/
+
+# IDE / editor
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.swp
+*.DotSettings.user
+
+# NuGet
+*.nupkg
+.nuget/
+
+# Local test settings & secrets (e.g. connection strings for future integration tests)
+*.runsettings.local
+appsettings.*.local.json
+.env
+*.pem
+
+# OS
+.DS_Store
+Thumbs.db
