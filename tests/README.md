@@ -16,7 +16,7 @@ last-mile/
     │   │   ├── TestDoubles/           ← fakes shared by the tests (fake HTTP, fake users)
     │   │   ├── Services/              ← tests for the Services/ folder of ShipmentService (mirrors it)
     │   │   └── Core/                  ← (empty) for tests of the domain model in ShipmentService/Core
-    │   └── IntegrationTests/          ← (empty) for tests against real Postgres/Kafka
+    │   └── ShipmentService.IntegrationTests/ ← real app + real Postgres (Docker), see its README.md
     ├── Contracts/                     ← (empty) for event-contract tests
     └── LastMile/TestKit/              ← (empty) for helpers shared by several test projects
 ```
@@ -43,8 +43,11 @@ From the repo root:
 # Everything in the solution
 dotnet test LastMile.slnx
 
-# Only the ShipmentService unit tests
+# Only the ShipmentService unit tests (fast, no Docker)
 dotnet test tests/ShipmentService/ShipmentService.UnitTests
+
+# Only the ShipmentService integration tests (needs Docker running)
+dotnet test tests/ShipmentService/ShipmentService.IntegrationTests
 
 # See each test's name and result instead of just the summary
 dotnet test tests/ShipmentService/ShipmentService.UnitTests --logger "console;verbosity=detailed"
@@ -60,7 +63,8 @@ dotnet test tests/ShipmentService/ShipmentService.UnitTests --list-tests
 dotnet test tests/ShipmentService/ShipmentService.UnitTests --collect:"XPlat Code Coverage"
 ```
 
-No Docker, database, Kafka or other service needs to be running. That's the point of unit tests.
+Unit tests need nothing running: no Docker, database, Kafka or other service. Integration tests need Docker,
+which they use to start their own throwaway Postgres. `dotnet test LastMile.slnx` runs both kinds.
 
 In VS Code (C# Dev Kit) or Rider, the tests also appear in the Test Explorer, where you can run or debug a single
 one with a breakpoint.
@@ -78,8 +82,8 @@ by a **test double**. For `ShipmentService`:
 | Logger                   | `NullLogger`                                    | not under test                                        |
 
 **Not covered by unit tests, on purpose:** real SQL behaviour (check constraints, the "one active shipment per
-driver" unique index, migrations), JWT validation, HTTP routing and status codes, Kafka delivery. Those belong in
-`IntegrationTests/`. The InMemory provider silently ignores all of those SQL rules.
+driver" unique index, migrations), JWT validation, HTTP routing and status codes. Those are covered by
+`ShipmentService.IntegrationTests/` (see its README.md). The InMemory provider silently ignores all of those SQL rules.
 
 ## Writing a new test: checklist
 
