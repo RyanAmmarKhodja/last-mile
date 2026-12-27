@@ -60,8 +60,8 @@ public sealed class DriverService(FleetDbContext db, FleetEventPublisher events,
         var query = Drivers.AsNoTracking().Where(d => d.Status == statusName);
         if (available is not null) query = query.Where(d => d.IsAvailable == available);
         if (FleetQueries.SearchPattern(search) is { } pattern)
-            query = query.Where(d => EF.Functions.ILike(d.FirstName, pattern) || EF.Functions.ILike(d.LastName, pattern) ||
-                                     EF.Functions.ILike(d.LicenseNumber, pattern) || EF.Functions.ILike(d.PhoneNumber, pattern));
+            query = query.Where(d => EF.Functions.ILike(d.FirstName, pattern, FleetQueries.LikeEscape) || EF.Functions.ILike(d.LastName, pattern, FleetQueries.LikeEscape) ||
+                                     EF.Functions.ILike(d.LicenseNumber, pattern, FleetQueries.LikeEscape) || EF.Functions.ILike(d.PhoneNumber, pattern, FleetQueries.LikeEscape));
 
         var total = await query.CountAsync(ct);
         var items = await query.OrderBy(d => d.LastName).ThenBy(d => d.FirstName).ThenBy(d => d.Id)

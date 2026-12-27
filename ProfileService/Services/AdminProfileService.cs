@@ -45,8 +45,8 @@ public sealed class AdminProfileService(ProfileDbContext db, ILogger<AdminProfil
         var query = db.Admins.AsNoTracking().Where(a => a.Status == statusName);
 
         if (ProfileQueries.SearchPattern(search) is { } pattern)
-            query = query.Where(a => EF.Functions.ILike(a.FirstName, pattern) || EF.Functions.ILike(a.LastName, pattern) ||
-                                     (a.PhoneNumber != null && EF.Functions.ILike(a.PhoneNumber, pattern)));
+            query = query.Where(a => EF.Functions.ILike(a.FirstName, pattern, ProfileQueries.LikeEscape) || EF.Functions.ILike(a.LastName, pattern, ProfileQueries.LikeEscape) ||
+                                     (a.PhoneNumber != null && EF.Functions.ILike(a.PhoneNumber, pattern, ProfileQueries.LikeEscape)));
 
         var total = await query.CountAsync(ct);
         var items = await query.OrderBy(a => a.LastName).ThenBy(a => a.FirstName).ThenBy(a => a.Id)

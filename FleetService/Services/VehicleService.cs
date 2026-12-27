@@ -22,7 +22,7 @@ public sealed class VehicleService(FleetDbContext db, FleetEventPublisher events
         var query = db.Vehicles.AsNoTracking().Where(v => v.IsActive == isActive);
         if (assigned is not null) query = query.Where(v => (v.AssignedDriverId != null) == assigned);
         if (FleetQueries.SearchPattern(search) is { } pattern)
-            query = query.Where(v => EF.Functions.ILike(v.LicensePlate, pattern) || EF.Functions.ILike(v.Model, pattern));
+            query = query.Where(v => EF.Functions.ILike(v.LicensePlate, pattern, FleetQueries.LikeEscape) || EF.Functions.ILike(v.Model, pattern, FleetQueries.LikeEscape));
 
         var total = await query.CountAsync(ct);
         var items = await query.OrderBy(v => v.LicensePlate).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);

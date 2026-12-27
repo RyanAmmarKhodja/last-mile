@@ -7,8 +7,17 @@ internal static class FleetQueries
 {
     public const int MaxPageSize = 100;
 
+    /// <summary>Highest page accepted, so that (page - 1) * pageSize always fits in an int (no negative OFFSET).</summary>
+    public const int MaxPage = int.MaxValue / MaxPageSize;
+
+    /// <summary>
+    /// Escape character used by <see cref="SearchPattern"/>. Pass it to EF.Functions.ILike: without it, Npgsql emits
+    /// ESCAPE '' and the backslashes are matched literally, so a search containing % or _ finds nothing.
+    /// </summary>
+    public const string LikeEscape = @"\";
+
     public static (int Page, int PageSize) Normalize(int page, int pageSize) =>
-        (Math.Max(1, page), Math.Clamp(pageSize, 1, MaxPageSize));
+        (Math.Clamp(page, 1, MaxPage), Math.Clamp(pageSize, 1, MaxPageSize));
 
     /// <summary>ILIKE pattern for a free-text term, with LIKE wildcards in the term escaped.</summary>
     public static string? SearchPattern(string? search)

@@ -194,6 +194,12 @@ public sealed class ShipmentEventHandler(TrackingDbContext db, DriverContextCach
         if (vehicleId is not null) shipment.VehicleId = vehicleId;
         shipment.UpdatedAt = clock.GetUtcNow();
 
-        if (shipment.DriverId is { } d) contexts.Invalidate(d);
+        // A driver's context is cached under two keys: by driver id (gateway pings) and by user id (the driver's own token).
+        // Both must go, or the driver's own pings stay tagged with a finished shipment until the cache expires.
+        if (shipment.DriverId is { } d)
+        {
+            var userId = await db.Drivers.Where(x => x.DriverId == d).Select(x => (Guid?)x.UserId).FirstOrDefaultAsync(ct);
+            contexts.Invalidate(d, userId);
+        }
     }
 }

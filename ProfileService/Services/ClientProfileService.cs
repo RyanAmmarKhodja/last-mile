@@ -49,9 +49,9 @@ public sealed class ClientProfileService(ProfileDbContext db, ClientEventPublish
         var query = db.Clients.AsNoTracking().Where(c => c.Status == statusName);
 
         if (ProfileQueries.SearchPattern(search) is { } pattern)
-            query = query.Where(c => EF.Functions.ILike(c.FirstName, pattern) || EF.Functions.ILike(c.LastName, pattern) ||
-                                     (c.CompanyName != null && EF.Functions.ILike(c.CompanyName, pattern)) ||
-                                     EF.Functions.ILike(c.PhoneNumber, pattern));
+            query = query.Where(c => EF.Functions.ILike(c.FirstName, pattern, ProfileQueries.LikeEscape) || EF.Functions.ILike(c.LastName, pattern, ProfileQueries.LikeEscape) ||
+                                     (c.CompanyName != null && EF.Functions.ILike(c.CompanyName, pattern, ProfileQueries.LikeEscape)) ||
+                                     EF.Functions.ILike(c.PhoneNumber, pattern, ProfileQueries.LikeEscape));
 
         var total = await query.CountAsync(ct);
         var items = await query.OrderBy(c => c.LastName).ThenBy(c => c.FirstName).ThenBy(c => c.Id)

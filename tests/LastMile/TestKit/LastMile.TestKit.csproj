@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Helpers shared by the UNIT test projects of several services. No Docker, no web host: keep it light.
+    (The container/web-host helpers live next door, in TestKit.Integration.)
+
+    This is a plain class library, not a test project: it has no [Fact], so `dotnet test` doesn't run it.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>LastMile.TestKit</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\shared\LastMile.Contracts\LastMile.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\shared\LastMile.Messaging\LastMile.Messaging.csproj" />
+  </ItemGroup>
+
+</Project>

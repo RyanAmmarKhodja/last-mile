@@ -11,6 +11,28 @@
     <Project Path="shared/LastMile.Messaging/LastMile.Messaging.csproj" />
   </Folder>
   <Folder Name="/tests/" />
+  <Folder Name="/tests/Contracts/">
+    <Project Path="tests/Contracts/ShipmentService.ContractTests/ShipmentService.ContractTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/FleetService/">
+    <Project Path="tests/FleetService/FleetService.IntegrationTests/FleetService.IntegrationTests.csproj" />
+    <Project Path="tests/FleetService/FleetService.UnitTests/FleetService.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/FleetTrackingService/">
+    <Project Path="tests/FleetTrackingService/FleetTrackingService.IntegrationTests/FleetTrackingService.IntegrationTests.csproj" />
+    <Project Path="tests/FleetTrackingService/FleetTrackingService.UnitTests/FleetTrackingService.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/LastMile/" />
+  <Folder Name="/tests/LastMile/TestKit.Integration/">
+    <Project Path="tests/LastMile/TestKit.Integration/LastMile.TestKit.Integration.csproj" />
+  </Folder>
+  <Folder Name="/tests/LastMile/TestKit/">
+    <Project Path="tests/LastMile/TestKit/LastMile.TestKit.csproj" />
+  </Folder>
+  <Folder Name="/tests/ProfileService/">
+    <Project Path="tests/ProfileService/ProfileService.IntegrationTests/ProfileService.IntegrationTests.csproj" />
+    <Project Path="tests/ProfileService/ProfileService.UnitTests/ProfileService.UnitTests.csproj" />
+  </Folder>
   <Folder Name="/tests/ShipmentService/">
     <Project Path="tests/ShipmentService/ShipmentService.IntegrationTests/ShipmentService.IntegrationTests.csproj" />
     <Project Path="tests/ShipmentService/ShipmentService.UnitTests/ShipmentService.UnitTests.csproj" />
