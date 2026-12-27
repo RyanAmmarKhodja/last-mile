@@ -41,7 +41,7 @@ NGINX is the single entry point. It routes requests, checks tokens with AuthServ
 
 ## Tests
 
-ShipmentService has unit tests. The other services don't have automated tests yet.
+SFleet, FleetTracking, Profile and Shipment have unit and integration tests. ShipmentService also has contract tests.
 
 ```bash
 dotnet test LastMile.slnx
