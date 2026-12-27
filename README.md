@@ -1,6 +1,5 @@
 # Last-Mile
 
-[![CI](https://github.com/RyanAmmarKhodja/last-mile/actions/workflows/ci.yml/badge.svg)](https://github.com/RyanAmmarKhodja/last-mile/actions/workflows/ci.yml)
 
 A delivery platform built as five .NET microservices. Clients send parcels, admins dispatch drivers, and everyone follows the vehicle live on a map.
 
