@@ -1,62 +1,57 @@
+# Last-Mile
 
+[![CI](https://github.com/RyanAmmarKhodja/last-mile/actions/workflows/ci.yml/badge.svg)](https://github.com/RyanAmmarKhodja/last-mile/actions/workflows/ci.yml)
 
-# Last-Mile Delivery Fleet & Real-Time Tracking System 
-A production-grade, microservice-based logistics platform engineered for high-frequency driver telemetry processing, real-time map visualization, and transactional shipment management. 
+A delivery platform built as five .NET microservices. Clients send parcels, admins dispatch drivers, and everyone follows the vehicle live on a map.
 
-## Documentation Suite
--   **Getting started (launch the app):** [getting-started.md](documents/getting-started.md)
+I built it to learn how distributed systems behave in practice: events, service boundaries, authentication between services, and high-frequency GPS data.
 
--   **Product Requirements Document (PRD):** ![product-requirements-document.md](documents/product-requirements-document.md)
-    
--   **High-Level Architecture (HLA) Document:** ![high-level-architecture.md](documents/high-level-architecture.md)
+![Architecture](assets/architecture.png)
 
-## System Architecture Overview 
-The platform uses a **Database-per-Service** pattern with strict domain isolation, decoupling ephemeral, low-latency spatial positions from durable business records.
-![Kafka Pipeline Architecture](assets/architecture.png)
-### Core Components & Tech Stack
+## Run it
 
--   **API Gateway & Reverse Proxy:** **NGINX** handles edge routing, path-based load balancing, SSL termination, and centralized authentication token verification via subrequests.
-    
--   **Authentication Service (`AuthService`):** **.NET** service managing core account credentials, roles, and cryptographic JWT issuance.
-    
--   **Profile Service (`ProfileService`):** **.NET** service managing administrative and client/customer profiles.
-    
--   **Fleet Management Service (`FleetService`):** **.NET** service managing driver availability profiles and vehicle assignments.
-    
--   **Fleet Tracking Service (`FleetTrackingService`):** **.NET** service responsible for ingesting live GPS coordinates from drivers, updating an ephemeral **Redis** geospatial cache, and flushing audit checkpoints every 2 minutes to a local **PostgreSQL + PostGIS** instance.
-    
--   **Shipment Service (`ShipmentService`):** **.NET** service managing transactional order lifecycles, statuses, and state change distribution.
-    
--   **Message Broker:** **Apache Kafka** facilitates asynchronous, event-driven communication across decoupled business services.
-    
--   **Driver Simulator:** A **Python** script simulating high-frequency telemetry movement.
-    
--   **Customer Portal:** **React SPA** utilizing open-source mapping libraries for real-time tracking visualization.
-## Data Model & Storage Strategy
+You need Docker with Compose v2, and Python 3.10+ for the driver simulator.
 
--   **Relational Persistence:** Each microservice maintains an isolated PostgreSQL database instance container (`auth_db`, `profile_db`, `fleet_db`, `tracking_db`, `shipment_db`). The tracking database utilizes the **PostGIS** extension (`GEOGRAPHY(Point, 4326)`) for spatial audit trails.
-    
--   **Ephemeral Geospatial Cache:** **Redis** stores live vehicle coordinates using `GEOADD` spatial sorted sets (`fleet:locations`) alongside driver session metadata hashes with automatic TTL expiration.
+```bash
+docker compose up -d --build
+```
 
-### Why Choose Apache Kafka?
+Open http://localhost and sign in as `admin@lastmile.local` / `Admin12345!` (local demo account). The [getting started guide](documents/getting-started.md) has the other accounts and a full delivery you can watch on the map.
 
-In a high-throughput logistics platform, Apache Kafka acts as the central nervous system for asynchronous communication. It was chosen over traditional message queues or synchronous REST calls for several core reasons:
+## Services
 
--   **Complete Service Decoupling (Pub/Sub):** When a shipment status changes,  `ShipmentService` doesn't need to synchronously call every downstream service that cares. It simply publishes an event (`ShipmentDispatched`) to Kafka. Any interested service can consume it independently without impacting the producer.
-    
--   **Durability and Replayability:** Unlike fire-and-forget queues, Kafka retains event logs on disk for a configured retention period. If a consuming service crashes or goes offline for maintenance, it won't lose data; it can simply resume reading from its last committed offset once it recovers.
-    
--   **Massive Scalability & High Throughput:** Kafka handles massive volumes of data streams via partitioning. This ensures that event processing can scale horizontally as the delivery fleet grows.
-    
--   **Event-Driven Foundation:** It enables an event-driven architecture, making it easy to add future capabilities (like analytics, notification services, or audit loggers) simply by having them subscribe to existing Kafka topics without rewriting core business logic.
-### Why Database-per-Service?
+| Service | Role |
+|---|---|
+| **AuthService** | Accounts, roles, RS256 JWTs, refresh tokens, service-to-service credentials |
+| **ProfileService** | Admin and client profiles |
+| **FleetService** | Drivers, vehicles, shifts and assignments |
+| **ShipmentService** | Shipment lifecycle, from creation to delivery |
+| **FleetTrackingService** | GPS ingestion, live positions, location history |
+| **mile-portal** | React and TypeScript web app with MapLibre |
 
-The **Database-per-Service** pattern is a core tenet of microservices architecture (and Domain-Driven Design). Instead of sharing a monolithic database or shared tables, every service owns its isolated database instance (or logical database). Here is why this pattern is essential:
+NGINX is the single entry point. It routes requests, checks tokens with AuthService, and rate-limits public tracking.
 
--   **True Autonomous Boundaries:** It prevents "database-level coupling" (the anti-pattern where services talk to each other by querying foreign tables).  `ShipmentService` cannot directly query `drivers` or `clients` tables; it respects service boundaries by communicating via APIs or events.
-    
--   **Independent Schema Evolution:** Each service can modify its schema, run migrations, or optimize indexes without coordinating with other teams or risking unintended side effects across the system.
-    
--   **Performance & Blast Radius Isolation:** Heavy database operations or locks in one domain (such as `FleetTrackingService` flushing thousands of telemetry audit rows) will not degrade performance or lock tables in `ShipmentService` or `AuthService`.
-    
--   **Technology Flexibility:** While all your business services use PostgreSQL here, a database-per-service approach means a specific service could theoretically use a different database engine tailored to its specific needs down the road without rewriting the rest of the application.
+**Stack:** .NET 10, PostgreSQL/PostGIS, Redis, Kafka with Schema Registry, NGINX, React 19, Docker Compose
+
+## Design choices
+
+- **One database per service.** Services share data through APIs and events, never through each other's tables.
+- **Transactional outbox.** Events are saved in the same transaction as the business change, then relayed to Kafka. If the broker is down, they wait.
+- **Redis for live positions, PostGIS for history.** Current positions are read from memory. Checkpoints go to a table partitioned by day, and old partitions are dropped.
+- **Server-Sent Events for the live map.** Updates only flow from server to browser, so WebSockets weren't needed. The portal falls back to polling.
+
+## Tests
+
+ShipmentService has unit tests. The other services don't have automated tests yet.
+
+```bash
+dotnet test LastMile.slnx
+```
+
+## Documentation
+
+- [Getting started](documents/getting-started.md)
+- [Product requirements](documents/product-requirements-document.md)
+- [High-level architecture](documents/high-level-architecture.md)
+- [Kafka architecture](documents/kafka-architecture.md)
+- [Data model](documents/data-model.md)
