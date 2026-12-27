@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ShipmentDelivered",
+  "description": "shipment.lifecycle.v1 ShipmentDelivered v1",
+  "type": "object",
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "integer"
+    },
+    "source": {
+      "type": "string"
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "correlationId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "subject": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "shipmentId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "trackingNumber": {
+          "type": "string"
+        },
+        "driverId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "shipmentId",
+        "trackingNumber",
+        "driverId",
+        "notes"
+      ]
+    }
+  },
+  "required": [
+    "eventId",
+    "type",
+    "schemaVersion",
+    "source",
+    "occurredAt",
+    "correlationId",
+    "subject",
+    "data"
+  ]
+}
