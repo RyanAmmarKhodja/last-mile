@@ -1,0 +1,61 @@
+# Editors and OS
+.vs/
+.vscode/
+.idea/
+.claude/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.key
+secrets.json
+
+# Private files: never commit client or company documents
+/private/
+*.xls
+*.xlsx
+*.doc
+*.docx
+*.mp4
+*.mov
+*.bak
+*.dump
+
+# Logs
+*.log
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+TestResults/
+coverage/
+appsettings.Local.json
+appsettings.Production.json
+
+# Node
+node_modules/
+build/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
